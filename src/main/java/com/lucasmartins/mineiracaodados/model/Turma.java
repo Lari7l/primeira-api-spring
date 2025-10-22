@@ -1,7 +1,7 @@
 package com.lucasmartins.mineiracaodados.model;
 
 import jakarta.persistence.*;
-import java.util.List;
+// import java.util.List;
 
 @Entity
 public class Turma {
@@ -13,14 +13,12 @@ public class Turma {
     private String nome;
     private int quantidadeAlunos;
 
-    // Relacionamento com Disciplina: uma Turma pode ter várias disciplinas
-    @OneToMany(mappedBy = "turma", cascade = CascadeType.ALL)
-    private List<Disciplina> disciplinas;
+    // uma Turma pode ter várias Disciplinas
+    // @OneToMany(mappedBy = "turma", cascade = CascadeType.ALL)
+    // private List<Disciplina> disciplinas;
 
-    // Construtor vazio (necessário para JPA)
     public Turma() {}
 
-    // Construtor com parâmetros (opcional)
     public Turma(String nome, int quantidadeAlunos) {
         this.nome = nome;
         this.quantidadeAlunos = quantidadeAlunos;
@@ -51,11 +49,11 @@ public class Turma {
         this.quantidadeAlunos = quantidadeAlunos;
     }
 
-    public List<Disciplina> getDisciplinas() {
+    /* public List<Disciplina> getDisciplinas() {
         return disciplinas;
     }
 
     public void setDisciplinas(List<Disciplina> disciplinas) {
         this.disciplinas = disciplinas;
-    }
+    } */
 }

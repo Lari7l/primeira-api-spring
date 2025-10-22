@@ -1,62 +1,65 @@
 package com.lucasmartins.mineiracaodados.controller;
 
-import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.lucasmartins.mineiracaodados.model.Turma;
+import com.lucasmartins.mineiracaodados.repository.TurmaRepository;
 
 @RestController
 @RequestMapping("/turmas")
 public class TurmaController {
 
-  @GetMapping("/nome")
-  @ResponseStatus(HttpStatus.OK)
-  public String buscarNomeTurma() {
-    return "T03N - Mineracao de Dados";
-  }
+  @Autowired
+  private TurmaRepository turmaRepository;
 
-  @GetMapping("/aluno")
-  @ResponseStatus(HttpStatus.OK)
-  public int buscarAlunos() {
-    return 600;
-  }
-
-  // As atividades iniciam aqui
-  
-  @PostMapping("/criar")
+  // CREATE - cadastrar nova turma
+  @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public String criarTurma() {
-      return "Turma T03N criada";
+  public Turma criarTurma(@RequestBody Turma turma) {
+    return turmaRepository.save(turma);
   }
 
-  @PutMapping("/atualizar")
-  @ResponseStatus(HttpStatus.OK)
-  public String atualizarTurma() {
-      return "Turma T03N atualizada";
+
+  // READ - buscar uma turma por ID
+  @GetMapping("/{id}")
+  public Turma buscarTurmaPorId(@PathVariable Long id) {
+      Optional<Turma> turma = turmaRepository.findById(id);
+      return turma.orElse(null);
   }
 
-  @DeleteMapping("/deletar")
+  // READ - listar todas as turmas
+  @GetMapping
+  public List<Turma> listarTurmas() {
+      return turmaRepository.findAll();
+  }
+
+  // UPDATE - atualizar uma turma pelo ID
+  @PutMapping("/{id}")
+  public Turma atualizarTurma(@PathVariable Long id, @RequestBody Turma turmaAtualizada) {
+      return turmaRepository.findById(id).map(turma -> {
+          turma.setNome(turmaAtualizada.getNome());
+          turma.setQuantidadeAlunos(turmaAtualizada.getQuantidadeAlunos());
+          return turmaRepository.save(turma);
+      }).orElse(null);
+  }
+
+  // DELETE - excluir uma turma pelo ID
+  @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void deletarTurma() {
-      // não retornei nada por ser para excluir
-  }
-
-  @GetMapping("/disciplina")
-  @ResponseStatus(HttpStatus.OK)
-  public String consultarDisciplina() {
-      return "Mineracao de Dados";
-  }
-
-  @GetMapping("/alunos")
-  @ResponseStatus(HttpStatus.OK)
-  public List<String> listarAlunos() {
-      return Arrays.asList("Larissa","Gislaine","Maria");
+  public void deletarTurma(@PathVariable Long id) {
+      turmaRepository.deleteById(id);
   }
 }
